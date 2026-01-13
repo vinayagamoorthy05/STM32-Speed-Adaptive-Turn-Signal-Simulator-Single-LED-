@@ -1,0 +1,56 @@
+STM32 Speed-Adaptive Turn Signal Simulator (Single LED)
+
+##Project Overview
+This project simulates a speed-adaptive automotive turn signal using an STM32 Nucleo-C031C6 microcontroller on Wokwi. The LED blink speed adapts dynamically based on a potentiometer input, representing vehicle speed.
+
+This simple project demonstrates core embedded system concepts: ADC reading, GPIO control, and non-blocking timing using millis(). It’s beginner-friendly but directly relevant to automotive electronics applications
+##How It Works
+
+Potentiometer input simulates vehicle speed (0–1023 analog value).
+
+Blink interval of the LED is mapped based on potentiometer value:
+
+Low value → slow blink (low speed)
+
+High value → fast blink (high speed)
+
+Uses non-blocking timing with millis() so LED can blink while the potentiometer is adjusted in real time.
+
+This creates a realistic simulation of a speed-adaptive turn signal.
+
+##Code
+#define LED PA6           // LED pin
+#define SPEED_SENSOR PA0  // Potentiometer pin
+
+unsigned long previousMillis = 0;
+int blinkInterval = 500; // default blink interval in ms
+bool ledState = false;   // LED starts OFF
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  digitalWrite(LED, LOW); // Ensure LED starts OFF
+  pinMode(SPEED_SENSOR, INPUT);
+}
+
+void loop() {
+  unsigned long currentMillis = millis();
+
+  // Read potentiometer value
+  int potValue = analogRead(SPEED_SENSOR); // 0-1023
+
+  // Map potentiometer to blink interval
+  blinkInterval = map(potValue, 0, 1023, 1000, 200); // slow = 1000ms, fast = 200ms
+
+  // Toggle LED based on interval
+  if (currentMillis - previousMillis >= blinkInterval) {
+    previousMillis = currentMillis;
+
+    if (ledState) {
+      digitalWrite(LED, LOW);
+      ledState = false;
+    } else {
+      digitalWrite(LED, HIGH);
+      ledState = true;
+    }
+  }
+}
